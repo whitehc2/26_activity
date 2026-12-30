@@ -63,6 +63,7 @@ input:focus,textarea:focus{outline:3px solid #a9beff;outline-offset:0;border-col
 .text-btn{background:none;border:0;padding:8px 0;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--blue-dk);cursor:pointer}
 .login{max-width:420px;margin:0 auto}
 .login .btn{width:100%}
+a.btn.link{display:block;text-align:center;text-decoration:none}
 .login .pin{letter-spacing:.5em;font-size:22px;padding-block:8px}
 .notice{background:var(--tint);border-radius:10px;padding:12px 16px;margin-bottom:24px}
 .notice p:last-child{margin:0}
@@ -223,9 +224,25 @@ function loginView(mode,msg){
     mode&&h("div",{class:"field"},h("label",{class:"q",for:"pin",text:mode==="new"?"새 비밀번호 (숫자 4자리)":"비밀번호 (숫자 4자리)"}),pin),
     mode==="new"&&h("div",{class:"field"},h("label",{class:"q",for:"pin2",text:"비밀번호 한 번 더"}),pin2),
     h("div",{style:"margin-bottom:16px"},err),go,
-    mode&&h("p",{style:"margin-top:12px"},h("button",{type:"button",class:"text-btn",text:"학번과 이름 다시 입력하기",on:{click:function(){cred=null;loginView("")}}}))
+    mode==="pin"&&h("p",{style:"margin:12px 0 0"},h("button",{type:"button",class:"text-btn",text:"비밀번호를 잊었어요",on:{click:function(e){
+      var b=e.currentTarget;b.disabled=true;err.textContent="";
+      api("requestReset",{pin:""}).then(function(r){resetView(r.chat)}).catch(function(x){if(x.code==="noPin")return loginView("new",x.message);b.disabled=false;err.textContent=x.message})}}})),
+    mode&&h("p",{style:"margin-top:4px"},h("button",{type:"button",class:"text-btn",text:"학번과 이름 다시 입력하기",on:{click:function(){cred=null;loginView("")}}}))
   ));
   (mode?pin:id).focus();
+}
+
+function resetView(chat){
+  var text=cred.id+" "+cred.name+"입니다. 활동 되돌아보기 비밀번호 초기화를 부탁드립니다.",done=h("p",{class:"hint",role:"status",style:"margin-top:10px"});
+  function copy(){var ok=function(){done.textContent="문장을 복사했습니다. 선생님과의 채팅방에 붙여 넣어 보내세요."},no=function(){done.textContent="복사하지 못했습니다. 위 문장을 길게 눌러 복사하세요."};
+    if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,no);else no()}
+  show(h("div",{class:"login"},h("h1",{text:"선생님께 카톡을 보내세요"}),
+    h("p",{class:"lead",text:"초기화 요청을 기록했습니다. 아래 문장을 카카오톡으로 보내야 선생님이 바로 알 수 있습니다."}),
+    h("div",{class:"notice"},h("p",{text:text})),
+    chat?h("a",{class:"btn link",href:chat,target:"_blank",rel:"noopener noreferrer",text:"문장 복사하고 카카오톡 열기",on:{click:copy}})
+      :h("button",{type:"button",class:"btn",text:"문장 복사하기",on:{click:copy}}),done,
+    h("p",{style:"margin-top:20px",text:"선생님이 초기화했다고 알려주시면 다시 들어와 새 비밀번호를 정하세요. 이미 쓴 내용은 그대로 남아 있습니다."}),
+    h("button",{type:"button",class:"text-btn",text:"처음 화면으로",on:{click:leave}})));top_();
 }
 
 function enter(r){
