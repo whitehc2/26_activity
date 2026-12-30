@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#34295f">
+<title>활동 되돌아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --berry:#34295f; --berry-2:#574a8c; --mist:#efedf7; --line:#cbc5df;
+  --butter:#ffd257; --butter-soft:#fff3cc; --pist:#3d7048; --alert:#b3261e; --ink:#241d42; --sub:#625a7e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--berry-2);outline-offset:2px}
+.bar{background:var(--berry);color:#fff}
+.bar-in,.wrap,.foot-in{max-width:720px;margin:0 auto;padding-inline:20px}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.bar b{font-weight:700}
+.bar button{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:10px 0;cursor:pointer}
+.bar button:focus-visible{outline-color:var(--butter)}
+.wrap{padding-block:28px 150px}
+h1{font-size:28px;line-height:1.35;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.45;font-weight:700;margin:0;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:700;margin:28px 0 8px}
+p{margin:0 0 12px}
+.lead{color:var(--sub);margin-bottom:24px}
+.steps{list-style:none;display:flex;gap:6px;margin:0 0 28px;padding:0}
+.steps li{flex:1;border-top:4px solid var(--line);padding-top:8px;font-size:14px;line-height:1.4;color:var(--sub)}
+.steps li.done{border-color:var(--berry-2)}
+.steps li.now{border-color:var(--berry);color:var(--ink);font-weight:700}
+label.q,.q{display:block;font-weight:700;margin-bottom:4px}
+.hint{color:var(--sub);font-size:15px;margin:0 0 10px}
+input[type=text],input[type=password],textarea{width:100%;background:#fff;border:1.5px solid #8f86b3;border-radius:6px;padding:12px 14px;font-size:16px}
+textarea{min-height:132px;resize:vertical;line-height:1.7;display:block}
+input:focus,textarea:focus{outline:3px solid var(--butter);outline-offset:0;border-color:var(--berry)}
+.bad textarea,.bad input{border-color:var(--alert)}
+.err{color:var(--alert);font-weight:500;margin:6px 0 0}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--sub);margin-top:6px}
+.meta .okc{color:var(--pist);font-weight:700}
+.field{margin-bottom:28px}
+.btn{border:0;border-radius:6px;min-height:50px;padding:12px 24px;font-weight:700;cursor:pointer;background:var(--butter);color:var(--ink)}
+.btn:hover{background:#ffc62e}
+.btn.quiet{background:#fff;border:1.5px solid var(--berry-2)}
+.btn.quiet:hover{background:var(--butter-soft)}
+.btn[disabled]{opacity:.55;cursor:default}
+.text-btn{background:none;border:0;padding:8px 0;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--berry-2);cursor:pointer}
+.login{max-width:420px;margin:0 auto;padding-top:20px}
+.login .btn{width:100%}
+.login .pin{letter-spacing:.5em;font-size:22px;padding-block:8px}
+.notice{border-left:4px solid var(--butter);background:var(--butter-soft);padding:12px 16px;margin-bottom:24px}
+.notice p:last-child{margin:0}
+.notice.stop{border-color:var(--alert);background:#fdeceb}
+/* 고른 활동을 담는 판: 이 화면의 중심 */
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--berry);padding:12px;border-radius:12px;position:sticky;top:8px;z-index:2}
+.slot{border-radius:7px;min-height:84px;padding:9px 11px;font-size:15px;line-height:1.4;color:#fff;border:1.5px solid #a79ed0;display:flex;flex-direction:column;justify-content:space-between;text-align:left;background:none}
+.slot small{font-size:13px;color:#d9d3f0}
+.slot.opt{border-style:dashed}
+.slot.full{background:var(--butter);border:1.5px solid var(--butter);color:var(--ink);font-weight:700;cursor:pointer}
+.slot.full small{color:#4b3d12;font-weight:400}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:13px 14px;cursor:pointer;min-height:72px;line-height:1.45}
+.act:hover{border-color:var(--berry-2)}
+.act i{flex:none;width:22px;height:22px;margin-top:1px;border:2px solid var(--berry-2);border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1}
+.act[aria-pressed=true]{border-color:var(--berry);background:var(--butter-soft)}
+.act[aria-pressed=true] i{background:var(--berry);border-color:var(--berry);color:#fff}
+.act span b{display:block;font-weight:500}
+.act span small{color:var(--sub);font-size:14px}
+.piece{background:#fff;border-radius:12px;padding:22px 22px 4px;margin-bottom:20px}
+.piece header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.piece header p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.tag{flex:none;font-size:14px;font-weight:700;background:var(--berry);color:#fff;border-radius:4px;padding:2px 9px}
+.tag.opt{background:none;color:var(--berry-2);box-shadow:inset 0 0 0 1.5px var(--berry-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1.5px solid #8f86b3;background:#fff;border-radius:99px;padding:8px 18px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}
+details.ex{background:var(--mist);border-radius:6px;padding:10px 14px;margin:0 0 12px}
+details.ex summary{cursor:pointer;font-weight:500}
+details.ex dl{margin:10px 0 4px}
+details.ex dt{font-weight:700}
+details.ex dd{margin:0 0 10px}
+.answer{border-top:1px solid var(--line);padding:14px 0}
+.answer p{white-space:pre-wrap;margin:0}
+.answer .q{font-size:15px;color:var(--sub);font-weight:500}
+.answer .warn{white-space:normal;margin-top:8px;background:var(--butter-soft);padding:8px 12px;border-radius:5px;font-size:15px}
+.agree{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:8px;padding:14px 16px;margin-bottom:8px;cursor:pointer}
+.agree input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--berry)}
+.foot{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:3;padding-bottom:env(safe-area-inset-bottom)}
+.foot-in{display:flex;align-items:center;gap:10px;padding-block:10px}
+.foot #status{flex:1;font-size:14px;color:var(--sub);line-height:1.4}
+.foot #status.stop{color:var(--alert);font-weight:500}
+@media (max-width:560px){
+  h1{font-size:25px}
+  .acts{grid-template-columns:1fr}
+  .act{min-height:0}
+  .tray{gap:6px;padding:8px}
+  .slot{min-height:78px;padding:7px 8px;font-size:13.5px;line-height:1.35}
+  .slot small{font-size:12.5px}
+  .steps li{font-size:13px}
+  .piece{padding:18px 16px 2px;margin-inline:-6px}
+  .btn{padding-inline:18px}
+  .foot-in{flex-wrap:wrap}
+  .foot #status{flex-basis:100%}
+  .foot .btn{flex:1}
+}
+@media (prefers-reduced-motion:no-preference){.slot,.act{transition:background-color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in"><b>활동 되돌아보기</b><span id="who" hidden><span id="whoName"></span>&ensp;<button type="button" id="leave">나가기</button></span></div></div>
+<main class="wrap" id="app" tabindex="-1" style="outline:none"></main>
+<div class="foot" id="foot" hidden><div class="foot-in"><span id="status" role="status"></span><button type="button" class="btn quiet" id="back">이전</button><button type="button" class="btn" id="next">다음</button></div></div>
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+var LIMIT={officer:{did:[50,300],lead:[100,400],scene:[50,300],grow:[50,300]},act:{learn:[50,200],think:[50,200]}};
+var STRENGTHS=["경청","책임감","조율","추진력","배려","소통"];
+var SENSITIVE=/자살|성폭력|성매매|가정폭력|학교폭력/;
+var $=function(id){return document.getElementById(id)}, app=$("app");
+var me=null, cred=null, data=null, step="", warnings={}, version=0, savedVersion=0, timer=null, saving=null, showErrors=false;
+
+/* ---------- 도구 ---------- */
+function h(tag,props){
+  var el=document.createElement(tag);
+  for(var k in props||{}){var v=props[k]; if(v==null||v===false)continue;
+    if(k==="on")for(var e in v)el.addEventListener(e,v[e]);
+    else if(k==="text")el.textContent=v; else if(k==="class")el.className=v;
+    else if(k==="value")el.value=v; else el.setAttribute(k,v===true?"":v);}
+  for(var i=2;i<arguments.length;i++)[].concat(arguments[i]).forEach(function(c){if(c!=null&&c!==false)el.append(c)});
+  return el;
+}
+function len(v){return String(v||"").replace(/\s+/g," ").trim().length}
+function show(){app.replaceChildren.apply(app,[].slice.call(arguments).filter(Boolean));}
+function top_(){window.scrollTo(0,0);app.focus({preventScroll:true})}
+
+function api(action,extra){
+  if(!window.SURVEY_API)return Promise.reject(new Error("아직 설문 서버가 연결되지 않았습니다. 선생님께 말씀드리세요."));
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},40000);
+  return fetch(window.SURVEY_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ctl.signal,
+    body:JSON.stringify(Object.assign({action:action},cred,extra))})
+  .then(function(r){return r.json()})
+  .catch(function(){throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.")})
+  .then(function(r){if(!r.ok){var e=new Error(r.message);e.code=r.code;throw e}return r})
+  .finally(function(){clearTimeout(t)});
+}
+
+/* ---------- 로그인 ---------- */
+function loginView(mode,msg){
+  // mode: "" 학번·이름, "pin" 비밀번호 입력, "new" 비밀번호 정하기
+  $("who").hidden=true;$("foot").hidden=true;
+  var err=h("p",{class:"err",role:"alert",text:msg||""}),go=h("button",{class:"btn",type:"submit",text:mode==="new"?"비밀번호 정하고 시작하기":mode==="pin"?"들어가기":"다음"});
+  var id=h("input",{type:"text",id:"sid",inputmode:"numeric",maxlength:5,autocomplete:"off",placeholder:"예: 20501",value:cred?cred.id:"",readonly:!!mode});
+  var name=h("input",{type:"text",id:"sname",maxlength:20,autocomplete:"off",value:cred?cred.name:"",readonly:!!mode});
+  var pin=h("input",{type:"password",id:"pin",class:"pin",inputmode:"numeric",maxlength:4,autocomplete:"off"});
+  var pin2=h("input",{type:"password",id:"pin2",class:"pin",inputmode:"numeric",maxlength:4,autocomplete:"off"});
+  function submit(e){
+    e.preventDefault();err.textContent="";
+    if(!mode){cred={id:id.value.trim(),name:name.value.trim()};
+      if(!/^\d{5}$/.test(cred.id)||!cred.name){err.textContent="학번 5자리와 이름을 모두 입력하세요.";return}}
+    else{
+      if(!/^\d{4}$/.test(pin.value)){err.textContent="비밀번호는 숫자 4자리입니다.";pin.focus();return}
+      if(mode==="new"&&pin.value!==pin2.value){err.textContent="두 비밀번호가 서로 다릅니다. 다시 입력하세요.";pin2.value="";pin2.focus();return}
+      cred.pin=pin.value;}
+    var label=go.textContent;go.disabled=true;go.textContent="확인하는 중";
+    api(mode==="new"?"setPin":mode==="pin"?"login":"check").then(function(r){
+      if(!mode)loginView(r.hasPin?"pin":"new");else enter(r);
+    }).catch(function(x){
+      if(x.code==="hasPin")return loginView("pin",x.message);
+      if(x.code==="noPin")return loginView("new",x.message);
+      go.disabled=false;go.textContent=label;err.textContent=x.message;if(mode){pin.value="";pin2.value="";pin.focus()}
+    });
+  }
+  show(h("form",{class:"login",novalidate:true,on:{submit:submit}},
+    h("h1",{text:mode==="new"?"비밀번호를 정하세요":"올해 활동을 되돌아봅시다"}),
+    h("p",{class:"lead",text:mode==="new"?"다음에 들어와 내용을 고칠 때 필요합니다. 친구에게 알려주지 말고 꼭 기억해 두세요."
+      :mode==="pin"?"처음 들어올 때 정한 비밀번호를 입력하세요.":"참여한 활동을 골라 알게 된 점과 나의 생각을 씁니다. 제출한 뒤에도 다시 들어와 고칠 수 있습니다."}),
+    h("div",{class:"field"},h("label",{class:"q",for:"sid",text:"학번"}),id),
+    h("div",{class:"field"},h("label",{class:"q",for:"sname",text:"이름"}),name),
+    mode&&h("div",{class:"field"},h("label",{class:"q",for:"pin",text:mode==="new"?"새 비밀번호 (숫자 4자리)":"비밀번호 (숫자 4자리)"}),pin),
+    mode==="new"&&h("div",{class:"field"},h("label",{class:"q",for:"pin2",text:"비밀번호 한 번 더"}),pin2),
+    h("div",{style:"margin-bottom:16px"},err),go,
+    mode&&h("p",{style:"margin-top:12px"},h("button",{type:"button",class:"text-btn",text:"학번과 이름 다시 입력하기",on:{click:function(){cred=null;loginView("")}}}))
+  ));
+  (mode?pin:id).focus();
+}
+
+function enter(r){
+  me=r;data=r.data||{};
+  var names=me.activities.map(function(a){return a.name});
+  data.picks=(data.picks||[]).filter(function(n){return names.indexOf(n)>=0});
+  data.answers=data.answers||{};
+  if(me.role){data.officer=data.officer||{};data.officer.strengths=data.officer.strengths||[]}
+  version=savedVersion=0;warnings={};
+  $("whoName").textContent=me.name;$("who").hidden=false;
+  if(!me.open||me.submittedAt)go("review");else go(me.role?"officer":"pick");
+}
+
+/* ---------- 저장 ---------- */
+function touch(){version++;status("쓰는 중입니다. 잠시 뒤 자동으로 저장합니다.");clearTimeout(timer);timer=setTimeout(function(){save().catch(function(){})},8000)}
+function status(t,bad){$("status").textContent=t;$("status").className=bad?"stop":""}
+function save(){
+  clearTimeout(timer);
+  if(!me.open||version===savedVersion)return saving||Promise.resolve();
+  if(saving)return saving.catch(function(){}).then(save);
+  var v=version;status("저장하는 중");
+  saving=api("save",{data:data}).then(function(r){savedVersion=v;warnings=r.warnings||{};
+    if(version===v)status("저장했습니다. "+new Date().toTimeString().slice(0,5))})
+    .catch(function(e){status(e.message,true);throw e}).finally(function(){saving=null});
+  return saving;
+}
+window.addEventListener("beforeunload",function(e){if(me&&version!==savedVersion){e.preventDefault();e.returnValue=""}});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&me)save().catch(function(){})});
+
+/* ---------- 단계 이동 ---------- */
+function flow(){return (me.role?["officer"]:[]).concat(["pick","write","review"])}
+var STEP_NAME={officer:"임원 활동",pick:"활동 고르기",write:"쓰기",review:"확인"};
+function stepsBar(){var f=flow(),at=f.indexOf(step);
+  return h("ol",{class:"steps"},f.map(function(s,i){return h("li",{class:i<at?"done":i===at?"now":"","aria-current":i===at?"step":null,text:STEP_NAME[s]})}))}
+function go(s){
+  step=s;showErrors=false;status("");
+  $("foot").hidden=false;$("back").hidden=flow().indexOf(s)===0||!me.open;
+  $("next").hidden=!me.open;$("next").disabled=false;$("next").textContent=s==="review"?(me.submittedAt?"고친 내용 제출하기":"제출하기"):"다음";
+  render();top_();
+}
+function render(){({officer:officerView,pick:pickView,write:writeView,review:reviewView})[step]()}
+$("back").onclick=function(){var f=flow();save().catch(function(){});go(f[f.indexOf(step)-1])};
+$("next").onclick=function(){
+  if(step==="review")return submit();
+  var bad=step==="officer"?officerMissing():step==="pick"?data.picks.length<2:writeMissing();
+  if(bad){showErrors=true;render();
+    status(step==="pick"?"활동을 "+(2-data.picks.length)+"개 더 고르세요.":"빨간 안내가 있는 문항을 마저 쓰세요.",true);
+    var first=app.querySelector(".bad");if(first){first.scrollIntoView({block:"center"});var t=first.querySelector("textarea,button");if(t)t.focus({preventScroll:true})}
+    return}
+  var f=flow(),to=f[f.indexOf(step)+1];
+  if(to==="review"){$("next").disabled=true;save().then(function(){go(to)},function(){$("next").disabled=false})}
+  else{go(to);save().catch(function(){})}
+};
+$("leave").onclick=function(){
+  save().then(leave,function(){if(window.confirm("저장하지 못한 내용이 있습니다. 그래도 나갈까요?"))leave()});
+};
+function leave(){clearTimeout(timer);me=cred=data=null;version=savedVersion=0;loginView("");window.scrollTo(0,0)}
+
+/* ---------- 글 쓰는 칸 ---------- */
+function writer(key,label,hint,lim,get,set,extra){
+  var box=h("div",{class:"field"}),count=h("span"),err=h("p",{class:"err"}),id="f_"+key;
+  var ta=h("textarea",{id:id,maxlength:lim[1],"aria-describedby":id+"_h",value:get()||""});
+  function paint(){var n=len(ta.value),need=n<lim[0];
+    count.textContent=need?n+"자 썼습니다. "+(lim[0]-n)+"자 더 쓰세요.":n+"자 썼습니다.";count.className=need?"":"okc";
+    box.classList.toggle("bad",showErrors&&need);err.hidden=!(showErrors&&need);
+    err.textContent=n?lim[0]+"자 이상 쓰세요.":"꼭 써야 하는 문항입니다.";}
+  ta.addEventListener("input",function(){set(ta.value);paint();touch()});
+  box.append(h("label",{class:"q",for:id,text:label}),h("p",{class:"hint",id:id+"_h",text:hint}));
+  if(extra)box.append(extra);
+  box.append(ta,h("div",{class:"meta"},count,h("span",{text:lim[0]+"~"+lim[1]+"자"})),err);paint();return box;
+}
+
+/* ---------- 임원 활동 ---------- */
+function officerMissing(){var o=data.officer;return Object.keys(LIMIT.officer).some(function(k){return len(o[k])<LIMIT.officer[k][0]})||o.strengths.length!==2}
+function officerView(){
+  var o=data.officer;
+  function w(k,l,hint,x){return writer(k,l,hint,LIMIT.officer[k],function(){return o[k]},function(v){o[k]=v},x)}
+  var ex=[["의견 조율","학급 의견이 둘로 갈렸을 때 양쪽 이유를 칠판에 정리하고, 겹치는 부분부터 합의를 이끌었다. 모두가 받아들인 방법으로 행사를 준비할 수 있었다."],
+    ["솔선수범","뒷정리할 사람이 부족해 내가 먼저 시작하고 구역을 나누어 부탁했다. 친구들이 함께해 금방 끝났다."],
+    ["배려","회의에서 말이 적은 친구에게 미리 의견을 물어보고, 회의 때 그 의견을 함께 전했다. 그 뒤로 친구가 직접 말하는 일이 늘었다."]];
+  var guide=h("details",{class:"ex",open:!o.lead},h("summary",{text:"어떻게 쓰는지 예시 보기"}),
+    h("dl",{},ex.map(function(e){return [h("dt",{text:e[0]}),h("dd",{text:e[1]})]}).flat()),
+    h("p",{text:"예시를 옮겨 쓰지 말고, 내가 실제로 겪은 일을 쓰세요."}));
+  var badChips=showErrors&&o.strengths.length!==2;
+  var chips=h("div",{class:"chips"},STRENGTHS.map(function(s){return h("button",{type:"button",class:"chip","aria-pressed":String(o.strengths.indexOf(s)>=0),text:s,on:{click:function(e){
+      var i=o.strengths.indexOf(s);if(i>=0)o.strengths.splice(i,1);else if(o.strengths.length<2)o.strengths.push(s);else{status("장점은 2개까지 고릅니다. 하나를 먼저 해제하세요.",true);return}
+      touch();chips.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(o.strengths.indexOf(b.textContent)>=0))});
+      if(o.strengths.length===2)cbox.classList.remove("bad"),cerr.hidden=true;}}})}));
+  var cerr=h("p",{class:"err",text:"장점을 2개 고르세요.",hidden:!badChips});
+  var cbox=h("div",{class:badChips?"bad":"",style:"margin-bottom:24px"},h("p",{class:"q",text:"나의 장점 2개를 고르세요"}),chips,cerr);
+  show(stepsBar(),h("h1",{text:me.role+"으로 보낸 1년"}),
+    h("p",{class:"lead",text:"2026학년도 1년 동안 "+me.role+"으로 활동한 이야기를 씁니다. 네 문항 모두 꼭 써야 합니다."}),
+    h("section",{class:"piece"},
+      w("did","1년 동안 "+me.role+"으로서 한 일은 무엇인가요?","회의 진행, 의견 전달, 행사 준비, 친구 돕기처럼 실제로 한 일을 구체적으로 쓰세요."),
+      w("lead","리더십을 발휘한 사례를 하나 들어 보세요.","어떤 상황이었는지, 내가 어떻게 행동했는지, 그 결과 어떻게 되었는지 순서대로 쓰세요.",guide),
+      cbox,
+      w("scene","그 장점이 드러난 장면은 언제였나요?","고른 장점이 보이는 순간을 떠올려 쓰세요."),
+      w("grow","어려웠던 점을 어떻게 해결했고, 무엇을 배웠나요?","힘들었던 일 하나와 그때 내가 한 노력을 쓰세요.")));
+}
+
+/* ---------- 활동 고르기 ---------- */
+function pickView(){
+  var tray=h("div",{class:"tray","aria-label":"고른 활동"}),list=h("div"),msg=h("p",{class:"err",text:"활동을 2개 이상 고르세요.",hidden:!(showErrors&&data.picks.length<2)});
+  function toggle(n){var i=data.picks.indexOf(n);
+    if(i>=0){data.picks.splice(i,1)}
+    else if(data.picks.length>=4){status("4개까지 고를 수 있습니다. 하나를 먼저 빼세요.",true);return}
+    else data.picks.push(n);
+    touch();paint();if(data.picks.length>=2)msg.hidden=true;}
+  function paint(){
+    tray.replaceChildren.apply(tray,[0,1,2,3].map(function(i){var n=data.picks[i],opt=i>1;
+      return n?h("button",{type:"button",class:"slot full","aria-label":n+" 빼기",on:{click:function(){toggle(n)}}},h("span",{text:n}),h("small",{text:"누르면 빼기"}))
+        :h("div",{class:"slot"+(opt?" opt":"")},h("span",{text:opt?"더 고르기":"고르세요"}),h("small",{text:opt?"선택":"필수"}))}));
+    list.querySelectorAll(".act").forEach(function(b){var on=data.picks.indexOf(b.dataset.name)>=0;b.setAttribute("aria-pressed",String(on));b.querySelector("i").textContent=on?"✓":""});
+  }
+  var groups=[];me.activities.forEach(function(a){var g=groups.find(function(x){return x.name===a.group});if(!g)groups.push(g={name:a.group,items:[]});g.items.push(a)});
+  groups.forEach(function(g){list.append(h("h3",{text:g.name}),h("div",{class:"acts"},g.items.map(function(a){
+    return h("button",{type:"button",class:"act","data-name":a.name,"aria-pressed":"false",on:{click:function(){toggle(a.name)}}},h("i",{"aria-hidden":"true"}),h("span",{},h("b",{text:a.name}),h("small",{text:a.dates})))}))) });
+  paint();
+  show(stepsBar(),h("h1",{text:"쓰고 싶은 활동을 고르세요"}),
+    h("p",{class:"lead",text:me.name+" 학생이 올해 참여한 활동 "+me.activities.length+"개입니다. 2개는 꼭 고르고, 더 쓰고 싶으면 2개까지 추가하세요."}),tray,msg,list);
+}
+
+/* ---------- 쓰기 ---------- */
+function ans(n){return data.answers[n]||(data.answers[n]={learn:"",think:""})}
+function writeMissing(){return data.picks.some(function(n){return len(ans(n).learn)<LIMIT.act.learn[0]||len(ans(n).think)<LIMIT.act.think[0]})}
+function writeView(){
+  show.apply(null,[stepsBar(),h("h1",{text:"알게 된 점과 나의 생각을 쓰세요"}),
+    h("p",{class:"lead",text:"잘 쓴 문장보다 내가 실제로 보고 듣고 느낀 것이 중요합니다."})]
+  .concat(data.picks.map(function(n,i){
+    var a=ans(n),info=me.activities.find(function(x){return x.name===n});
+    return h("section",{class:"piece"},
+      h("header",{},h("div",{},h("h2",{text:n}),h("p",{text:info.dates})),h("span",{class:"tag"+(i>1?" opt":""),text:i>1?"선택":"필수"})),
+      SENSITIVE.test(n)&&h("div",{class:"notice"},h("p",{text:"개인적인 경험은 적지 않아도 됩니다. 교육에서 알게 된 내용을 중심으로 쓰세요."})),
+      writer("learn"+i,"이 활동으로 알게 된 점은 무엇인가요?","기억에 남는 내용이나 장면을 하나 골라 구체적으로 쓰세요.",LIMIT.act.learn,function(){return a.learn},function(v){a.learn=v}),
+      writer("think"+i,"그 점에 대한 나의 생각은 어떤가요?","왜 그렇게 생각하는지, 앞으로 어떻게 하고 싶은지도 함께 쓰세요.",LIMIT.act.think,function(){return a.think},function(v){a.think=v}),
+      i>1&&h("p",{},h("button",{type:"button",class:"text-btn",text:"이 활동은 쓰지 않기",on:{click:function(){data.picks.splice(i,1);touch();render()}}})));
+  })).concat(data.picks.length<4?[h("p",{},h("button",{type:"button",class:"btn quiet",text:"활동 하나 더 고르기",on:{click:function(){save().catch(function(){});go("pick")}}}))]:[]));
+}
+
+/* ---------- 확인과 제출 ---------- */
+function reviewView(){
+  function row(key,q,v){var w=warnings[key];return h("div",{class:"answer"},h("p",{class:"q",text:q}),h("p",{text:v||"아직 쓰지 않았습니다."}),
+    w&&h("p",{class:"warn",text:"다시 확인하세요: "+w.join(", ")+". 대회·수상, 자격증, 기관명, 친구 실명이라면 지우세요."}))}
+  function piece(title,to,rows){return h("section",{class:"piece"},h("header",{},h("h2",{text:title}),me.open&&h("button",{type:"button",class:"text-btn",style:"padding-top:0;flex:none",text:"고치기",on:{click:function(){go(to)}}})),rows)}
+  var o=data.officer,c1=h("input",{type:"checkbox",id:"ag1"}),c2=h("input",{type:"checkbox",id:"ag2"});
+  show.apply(null,[me.open&&stepsBar(),h("h1",{text:me.submittedAt?"제출한 내용":"제출하기 전에 확인하세요"}),
+    !me.open?h("div",{class:"notice stop"},h("p",{text:"설문이 마감되어 볼 수만 있습니다."}))
+      :me.submittedAt?h("div",{class:"notice"},h("p",{text:me.submittedAt+"에 제출했습니다. 고친 뒤에는 아래의 '고친 내용 제출하기'를 눌러야 반영됩니다."}))
+      :h("p",{class:"lead",text:"쓴 내용을 읽어 보고, 고칠 곳이 있으면 고치기를 누르세요."}),
+    me.role&&piece(me.role+" 활동","officer",[row("officer.did","1년 동안 한 일",o.did),row("officer.lead","리더십 사례",o.lead),row("","나의 장점",o.strengths.join(", ")),row("officer.scene","장점이 드러난 장면",o.scene),row("officer.grow","어려움과 배운 점",o.grow)])]
+  .concat(data.picks.map(function(n){return piece(n,"write",[row(n+".learn","알게 된 점",ans(n).learn),row(n+".think","나의 생각",ans(n).think)])}))
+  .concat(me.open?[h("label",{class:"agree"},c1,h("span",{text:"실제로 참여하고 경험한 내용만 썼습니다."})),
+    h("label",{class:"agree"},c2,h("span",{text:"대회·수상, 자격증, 기관명, 친구 실명을 쓰지 않았습니다."}))]:[]));
+}
+function submit(){
+  if((me.role&&officerMissing())||data.picks.length<2||writeMissing()){
+    var to=me.role&&officerMissing()?"officer":data.picks.length<2?"pick":"write";go(to);showErrors=true;render();status("아직 쓰지 않은 필수 문항이 있습니다.",true);return}
+  if(!$("ag1").checked||!$("ag2").checked){status("확인 항목 두 개를 모두 체크하세요.",true);$(!$("ag1").checked?"ag1":"ag2").focus();return}
+  clearTimeout(timer);var b=$("next");b.disabled=true;status("제출하는 중");var v=version;
+  (saving||Promise.resolve()).catch(function(){}).then(function(){return api("submit",{data:data,agreed:true})}).then(function(){
+    savedVersion=v;$("foot").hidden=true;$("who").hidden=true;
+    show(h("div",{class:"login"},h("h1",{text:"제출했습니다"}),
+      h("p",{class:"lead",text:"고치고 싶으면 언제든 학번, 이름, 비밀번호로 다시 들어오세요. 설문이 마감되기 전까지 고칠 수 있습니다."}),
+      h("button",{type:"button",class:"btn",text:"나가기",on:{click:leave}})));top_();
+  }).catch(function(e){b.disabled=false;status(e.message,true)});
+}
+loginView("");
+})();
+</script>
+</body>
+</html>
