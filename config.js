@@ -1,2 +1,2 @@
-// 앱스크립트를 웹 앱으로 배포한 뒤 받은 주소(https://script.google.com/macros/s/.../exec)를 따옴표 안에 넣으세요.
-window.SURVEY_API = "";
+// 저장 서버(앱스크립트 웹 앱) 주소
+window.SURVEY_API = "https://script.google.com/macros/s/AKfycbxeLy0hBJhGZ2mmhrFaDc0f2Hu28FBmfST1yJ6pmAKXNa52FaGHLuCJ9cOps8YTdr4L/exec";
